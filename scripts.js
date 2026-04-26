@@ -1,52 +1,55 @@
 const convertButton = document.querySelector(".convert-button");
 const currencySelect = document.querySelector(".currency-select");
 
-function convertValues() {
+const convertValues = async () => {
     const inputCurrencyValue = document.querySelector(".input-currency").value;
     const currencyValueToConvert = document.querySelector(".currency-value-to-convert"); // Valor em Real
     const currencyValueConverted = document.querySelector(".currency-value"); // Outras moedas
 
-    console.log(currencySelect.value);
-    const dolarToday = 5.24;
-    const euroToday = 6.18;
-    const wonToday = 0.0036;
-    const libraToday = 7.15;
+    // 1. PRIMEIRO: Buscamos os dados da API
+    const response = await fetch("https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL,KRW-BRL,GBP-BRL");
+    const data = await response.json();
 
+    // 2. SEGUNDO: Agora que 'data' existe, extraímos os valores
+    const dolarToday = data.USDBRL.high;
+    const euroToday = data.EURBRL.high;
+    const wonToday = data.KRWBRL.high;
+    const libraToday = data.GBPBRL.high;
+
+    // 3. TERCEIRO: Fazemos as verificações e cálculos
     if (currencySelect.value == "dolar") {
-        // Se o select estiver selecionado em Dólar, entre aqui
         currencyValueConverted.innerHTML = new Intl.NumberFormat("en-US", {
             style: "currency",
             currency: "USD",
-        }).format(inputCurrencyValue / dolarToday)
+        }).format(inputCurrencyValue / dolarToday);
     }
+
     if (currencySelect.value == "euro") {
-        // Se o select estiver selecionado em Euro, entre aqui
         currencyValueConverted.innerHTML = new Intl.NumberFormat("de-DE", {
             style: "currency",
             currency: "EUR",
-        }).format(inputCurrencyValue / euroToday)
+        }).format(inputCurrencyValue / euroToday);
     }
 
     if (currencySelect.value == "won") {
-        // Se o select estiver selecionado em Won, entre aqui
         currencyValueConverted.innerHTML = new Intl.NumberFormat("ko-KR", {
             style: "currency",
             currency: "KRW",
-        }).format(inputCurrencyValue / wonToday)
+        }).format(inputCurrencyValue / wonToday);
     }
 
     if (currencySelect.value == "libra") {
-        // Se o select estiver selecionado em Libra, entre aqui
         currencyValueConverted.innerHTML = new Intl.NumberFormat("en-GB", {
             style: "currency",
             currency: "GBP",
-        }).format(inputCurrencyValue / libraToday)
+        }).format(inputCurrencyValue / libraToday);
     }
 
+    // Atualiza o valor digitado em Real na tela
     currencyValueToConvert.innerHTML = new Intl.NumberFormat("pt-BR", {
         style: "currency",
         currency: "BRL",
-    }).format(inputCurrencyValue)
+    }).format(inputCurrencyValue);
 }
 
 function changeCurrency() {
@@ -73,8 +76,7 @@ function changeCurrency() {
         currencyImage.src = "./assets/libra.png";
     }
 
-
-    convertValues()
+    convertValues();
 }
 
 currencySelect.addEventListener("change", changeCurrency);
